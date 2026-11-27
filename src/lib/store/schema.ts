@@ -170,6 +170,10 @@ export interface SettingsDoc {
   /** Set while the AI is failing, so we know when to send unverified alerts. */
   aiFailingSince?: Date | null;
   aiLastError?: string;
+  /** When the "AI is down" Telegram warning last went out; null once recovered. */
+  aiDownWarnedAt?: Date | null;
+  /** Start of the outage that warning was about, for the "back online" message. */
+  aiOutageStartedAt?: Date | null;
   /** Cycle heartbeat, used to detect scheduler gaps. */
   lastCycleAt?: Date;
   lastCycleDurationMs?: number;

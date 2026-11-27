@@ -142,7 +142,9 @@ export const SOURCES: readonly SourceConfig[] = [
     regionHint: "US+CA",
     minIntervalSeconds: WIRE_INTERVAL,
     conditionalGet: "last-modified",
-    enabled: true,
+    // DISABLED: HTTP 403 from Akamai bot protection on every request since Oct 2026.
+    // Re-test with /api/admin/check-sources?only=gnw-ma before re-enabling.
+    enabled: false,
   },
   {
     id: "gnw-fintech",
@@ -152,7 +154,9 @@ export const SOURCES: readonly SourceConfig[] = [
     regionHint: "US+CA",
     minIntervalSeconds: WIRE_INTERVAL,
     conditionalGet: "last-modified",
-    enabled: true,
+    // DISABLED: HTTP 403 from Akamai bot protection on every request since Oct 2026.
+    // Re-test with /api/admin/check-sources?only=gnw-fintech before re-enabling.
+    enabled: false,
   },
   {
     id: "gnw-financing",
@@ -162,7 +166,9 @@ export const SOURCES: readonly SourceConfig[] = [
     regionHint: "US+CA",
     minIntervalSeconds: WIRE_INTERVAL,
     conditionalGet: "last-modified",
-    enabled: true,
+    // DISABLED: HTTP 403 from Akamai bot protection on every request since Oct 2026.
+    // Re-test with /api/admin/check-sources?only=gnw-financing before re-enabling.
+    enabled: false,
   },
 
   // ---------------------------------------------------------------------
@@ -238,7 +244,9 @@ export const SOURCES: readonly SourceConfig[] = [
     regionHint: "global",
     minIntervalSeconds: MEDIA_INTERVAL,
     conditionalGet: "last-modified",
-    enabled: true,
+    // DISABLED: HTTP 403 from Vercel IP ranges (works from residential IPs) since Nov 2026.
+    // Re-test with /api/admin/check-sources?only=finextra before re-enabling.
+    enabled: false,
   },
   {
     id: "pymnts",
@@ -584,7 +592,9 @@ export const SOURCES: readonly SourceConfig[] = [
     regionHint: "CA",
     minIntervalSeconds: BROAD_INTERVAL,
     conditionalGet: "etag",
-    enabled: true,
+    // DISABLED: HTTP 403 from a Cloudflare bot challenge since Nov 2026.
+    // Re-test with /api/admin/check-sources?only=mars before re-enabling.
+    enabled: false,
   },
   {
     id: "product-hunt",

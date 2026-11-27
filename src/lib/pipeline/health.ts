@@ -15,7 +15,7 @@ import { ENABLED_SOURCES } from "@/config/sources";
 import { log, errorInfo } from "@/lib/log";
 import { escapeHtml, formatDuration } from "@/lib/alerter/format";
 import { sendMessage } from "@/lib/alerter/telegram";
-import { env } from "@/lib/env";
+import { env, limits } from "@/lib/env";
 import { claimStaleWarning, staleSources } from "@/lib/store/source-state";
 import { currentProjection, HOBBY_LIMITS, WARN_THRESHOLD } from "@/lib/budget/meter";
 import { COLLECTIONS, type SettingsDoc, type SourceStateDoc } from "@/lib/store/schema";
@@ -120,5 +120,107 @@ export async function warnBudget(db: Db, now: Date = new Date()): Promise<boolea
   } catch (err) {
     log.error("health.budget_warning_failed", errorInfo(err));
     return false;
+  }
+}
+
+/** The AI must be failing this long before we warn about it. */
+export const AI_DOWN_WARNING_AFTER_MS = 15 * 60 * 1000;
+
+/** A continuing outage is re-announced at most this often. */
+const AI_DOWN_REPEAT_MS = 3 * 60 * 60 * 1000;
+
+/** One line telling you what to do about the error, when we recognise it. */
+function aiErrorHint(error: string): string | null {
+  if (/\b402\b|billing|prepayment|credits/i.test(error)) {
+    return "Billing problem: top up prepaid credit in AI Studio, and check that the key on Vercel belongs to the project linked to that billing account.";
+  }
+  if (/\b429\b|rate limited|quota/i.test(error)) {
+    return "Quota or rate limit reached. It clears on its own; a paid tier raises the limit.";
+  }
+  if (/\b50[0-4]\b|high demand|overloaded|unavailable/i.test(error)) {
+    return "Google's servers are overloaded. Nothing to fix on our side; it usually clears within hours.";
+  }
+  if (/\b40[13]\b|API key|permission/i.test(error)) {
+    return "The API key was rejected. Check GEMINI_API_KEY on Vercel, then redeploy.";
+  }
+  return null;
+}
+
+/**
+ * Warn when the AI has been failing for a while, and say when it recovers.
+ *
+ * Without this, an AI outage is silent: stories queue up, expire after six
+ * hours, and nothing reaches the channel. A billing error once went unnoticed
+ * for 22 hours this way. Unverified alerts still go to the private chat during
+ * an outage, but on a quiet news day there may be none, so they are no signal.
+ */
+export async function warnAiDown(
+  db: Db,
+  pending: number,
+  now: Date = new Date(),
+): Promise<"warned" | "recovered" | null> {
+  const settings = db.collection<SettingsDoc>(COLLECTIONS.settings);
+  const current = await settings.findOne({ _id: "global" });
+  if (!current) return null;
+
+  // ---- Recovered: announce once, then clear the warning state.
+  if (!current.aiFailingSince) {
+    if (!current.aiDownWarnedAt) return null;
+    const cleared = await settings.findOneAndUpdate(
+      { _id: "global", aiDownWarnedAt: { $ne: null }, aiFailingSince: null },
+      { $set: { aiDownWarnedAt: null, aiOutageStartedAt: null } },
+    );
+    if (!cleared) return null; // another cycle already announced it
+    const started = cleared.aiOutageStartedAt;
+    const lines = [
+      "✅ <b>AI classifier is back online</b>",
+      ...(started ? [`<i>down for ${formatDuration(now.getTime() - started.getTime())}</i>`] : []),
+      "",
+      `${pending} stor${pending === 1 ? "y" : "ies"} waiting to be classified.`,
+    ];
+    await sendMessage(env.telegramChatId, lines.join("\n")).catch((err: unknown) =>
+      log.error("health.ai_recovered_message_failed", errorInfo(err)),
+    );
+    return "recovered";
+  }
+
+  // ---- Failing: warn after the threshold, then every few hours.
+  const since = current.aiFailingSince;
+  const downFor = now.getTime() - since.getTime();
+  if (downFor < AI_DOWN_WARNING_AFTER_MS) return null;
+
+  const repeatCutoff = new Date(now.getTime() - AI_DOWN_REPEAT_MS);
+  const claimed = await settings.updateOne(
+    {
+      _id: "global",
+      aiFailingSince: since,
+      $or: [
+        { aiDownWarnedAt: null },
+        { aiDownWarnedAt: { $exists: false } },
+        { aiDownWarnedAt: { $lte: repeatCutoff } },
+      ],
+    },
+    { $set: { aiDownWarnedAt: now, aiOutageStartedAt: since } },
+  );
+  if (claimed.modifiedCount !== 1) return null;
+
+  const error = current.aiLastError ?? "unknown error";
+  const hint = aiErrorHint(error);
+  const lines = [
+    "🚨 <b>AI classifier is down</b>",
+    `<i>failing for ${formatDuration(downFor)}</i>`,
+    "",
+    `${pending} stor${pending === 1 ? "y is" : "ies are"} queued. Nothing reaches the channel until it recovers, and stories older than ${limits.maxAlertAgeHours}h are dropped.`,
+    "",
+    ...(hint ? [`👉 ${escapeHtml(hint)}`, ""] : []),
+    `<code>${escapeHtml(error.slice(0, 200))}</code>`,
+  ];
+  try {
+    await sendMessage(env.telegramChatId, lines.join("\n"));
+    log.warn("health.ai_down_warning_sent", { down_ms: downFor, pending });
+    return "warned";
+  } catch (err) {
+    log.error("health.ai_down_warning_failed", errorInfo(err));
+    return null;
   }
 }

@@ -88,26 +88,15 @@ export async function claimDealForAlert(
   const dedupeCutoff = new Date(now.getTime() - dedupeWindowFor(deal.event));
 
   /**
-   * Fields written ONLY when the document is first created.
+   * The deal's details, refreshed on EVERY successful claim.
    *
-   * MongoDB refuses an update that touches the same path from two operators,
-   * so anything in $set or $addToSet below MUST be absent here. That rules out
-   * alertState, claimedAt, claimExpiresAt, summary, confidence, unverified and
-   * sources — all of which are written on both insert and update anyway.
+   * A claim succeeds either on first sight or once the dedupe window has
+   * passed, and in the second case this is a new alert about a new report — a
+   * company's next round, say. These used to be insert-only, so the alert for
+   * a Series B went out with the Series A's amount, round and investors, and
+   * its detection time was measured from the Series A's publish date.
    */
-  const insertOnly: Omit<
-    DealDoc,
-    | "_id"
-    | "alertState"
-    | "claimedAt"
-    | "claimExpiresAt"
-    | "summary"
-    | "confidence"
-    | "unverified"
-    | "sources"
-  > = {
-    company: deal.company,
-    event: deal.event,
+  const details = {
     region: deal.region,
     fintechSubsector: deal.fintechSubsector,
     amount: deal.amount,
@@ -118,10 +107,24 @@ export async function claimDealForAlert(
     acquirer: deal.acquirer,
     target: deal.target,
     dealValue: deal.dealValue,
-    lastAlertedAt: null,
     publishedAt: deal.publishedAt,
     fetchedAt: deal.fetchedAt,
     classifiedAt: deal.classifiedAt,
+    summary: deal.summary,
+    confidence: deal.confidence,
+    unverified: deal.unverified,
+  };
+
+  /**
+   * Fields written ONLY when the document is first created.
+   *
+   * MongoDB refuses an update that touches the same path from two operators,
+   * so nothing in $set or $addToSet below may appear here.
+   */
+  const insertOnly = {
+    company: deal.company,
+    event: deal.event,
+    lastAlertedAt: null,
     alertedAt: null,
     createdAt: now,
   };
@@ -145,10 +148,7 @@ export async function claimDealForAlert(
           alertState: "alerting",
           claimedAt: now,
           claimExpiresAt,
-          // Refresh the details from the newest report of the deal.
-          summary: deal.summary,
-          confidence: deal.confidence,
-          unverified: deal.unverified,
+          ...details,
         },
         $addToSet: { sources: deal.source },
         $setOnInsert: insertOnly,

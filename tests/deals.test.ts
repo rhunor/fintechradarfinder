@@ -135,6 +135,24 @@ describeDb("claimDealForAlert", () => {
     expect(again.claimed).toBe(true);
   });
 
+  it("carries the new report's details on a re-alert, not the old deal's", async () => {
+    const db = await getDb();
+    const claim = await claimDealForAlert(db, newDeal());
+    if (claim.claimed) await markDealSent(db, claim.deal._id);
+
+    const later = new Date(Date.now() + DEAL_DEDUPE_WINDOW_MS + 60_000);
+    const again = await claimDealForAlert(
+      db,
+      newDeal({ amount: "$40M", round: "Series B", leadInvestors: ["Next Fund"], publishedAt: later }),
+      later,
+    );
+    if (!again.claimed) throw new Error("expected the re-alert to be claimed");
+    expect(again.deal.amount).toBe("$40M");
+    expect(again.deal.round).toBe("Series B");
+    expect(again.deal.leadInvestors).toEqual(["Next Fund"]);
+    expect(again.deal.publishedAt?.getTime()).toBe(later.getTime());
+  });
+
   it("reclaims a deal abandoned mid-send by a crashed cycle", async () => {
     // Without this, one crashed invocation would suppress a deal forever.
     const db = await getDb();

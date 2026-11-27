@@ -371,21 +371,26 @@ Each was fetched and verified before being added, and its conditional-GET
 support was measured — several publishers advertise an ETag but never answer
 304, and those are marked `body-hash` rather than trusted.
 
-**Newswires (60s)** — PR Newswire ×4, GlobeNewswire ×3.
+**Newswires (60s)** — PR Newswire ×4.
 
 CNW (PR Newswire Canada) is configured but disabled: its feed works from Europe
 yet returns 404 from Vercel's US region every time, and its other list paths
 are days stale from the US.
 
+Also configured but disabled, because they block the bot with HTTP 403:
+GlobeNewswire ×3 (Akamai bot protection), Finextra (blocks Vercel's IP
+ranges) and MaRS (Cloudflare bot challenge). Re-test any of them with
+`/api/admin/check-sources?only=<id>` before re-enabling.
+
 **Regulatory (180s)** — SEC EDGAR 8-K, SEC EDGAR Form D
 
 **Fintech and deals press (3-5 min)** — TechCrunch Fintech, Crunchbase News,
-Tech Funding News, Finextra, PYMNTS, Crowdfund Insider, Banking Dive, Payments Dive, Tearsheet,
+Tech Funding News, PYMNTS, Crowdfund Insider, Banking Dive, Payments Dive, Tearsheet,
 PE Hub, Fintech Futures, Global Fintech Series, American Banker, National
 Mortgage News, Coverager
 
 **Canada (3-10 min)** — BetaKit, Financial Post, Fintech.ca, The Logic,
-CFOtech Canada, Globe and Mail Business, MaRS, Insurance Business Canada
+CFOtech Canada, Globe and Mail Business, Insurance Business Canada
 
 **Broad coverage (10 min)** — Fortune, Bloomberg Technology, Sifted, Insurance
 Journal, Digital Insurance, Insurance Business US, InvestmentNews,

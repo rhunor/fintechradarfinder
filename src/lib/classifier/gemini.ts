@@ -46,6 +46,8 @@ export function consumedQuota(err: unknown): boolean {
   const status = statusOf(err);
   if (status === 503 || status === 500 || status === 502 || status === 504) return false;
   if (status === undefined) return false; // network error or abort
+  // Billing refusal: the request was turned away before reaching the model.
+  if (status === 402) return false;
   return true;
 }
 
@@ -92,6 +94,17 @@ export function createGeminiClassifier(model = env.geminiModel): Classifier {
           // The cycle ran out of time. Not a provider failure: the items stay
           // pending and are retried next minute, so nothing is lost.
           throw new ClassifierError("cycle deadline reached during classification", true);
+        }
+        // 402 also says RESOURCE_EXHAUSTED, so it must be caught before the
+        // rate-limit check. It means the paid key's billing account has no
+        // prepaid credit (or the key's project is not linked to one): no retry
+        // or model switch can fix that, only topping up in AI Studio.
+        if (statusOf(err) === 402) {
+          throw new ClassifierError(
+            `Gemini billing: prepaid credits depleted or project not linked to billing. ${(err as Error).message}`,
+            false,
+            402,
+          );
         }
         if (isRateLimit(err)) {
           throw new ClassifierError(

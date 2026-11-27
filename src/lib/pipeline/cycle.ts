@@ -64,7 +64,7 @@ import { isClassifyDue, nextClassifyTime } from "@/lib/pipeline/classify-schedul
 import { dispatchAlert } from "@/lib/alerter";
 import { fetchArticleText, needsArticleFetch, toCandidateItem } from "@/lib/pipeline/candidate";
 import { recordCycleCost, startMeter, type CycleMeasurement } from "@/lib/budget/meter";
-import { warnBudget, warnStaleSources } from "@/lib/pipeline/health";
+import { warnAiDown, warnBudget, warnStaleSources } from "@/lib/pipeline/health";
 import type { RawItem } from "@/lib/feeds/types";
 import type { CandidateItem } from "@/lib/classifier/types";
 import type { CandidateDoc, SettingsDoc } from "@/lib/store/schema";
@@ -258,6 +258,7 @@ export async function runCycle(db: Db, options: { budgetMs?: number } = {}): Pro
       try {
         const freshState = await loadAllSourceState(db);
         report.warnedStale = await warnStaleSources(db, freshState, new Date());
+        await warnAiDown(db, report.pendingAfter, new Date());
       } catch (err) {
         log.error("cycle.health_check_failed", errorInfo(err));
       }
