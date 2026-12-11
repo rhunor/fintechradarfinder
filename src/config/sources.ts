@@ -844,7 +844,9 @@ export const SOURCES: readonly SourceConfig[] = [
     regionHint: "US",
     minIntervalSeconds: FOCUSED_INTERVAL,
     conditionalGet: "etag",
-    enabled: true,
+    // DISABLED: works from residential IPs but answers HTTP 403 from Vercel (Dec 2026).
+    // Re-test with /api/admin/check-sources?only=advisorhub before re-enabling.
+    enabled: false,
     fetchArticle: false,
     note: "Partly paywalled.",
   },

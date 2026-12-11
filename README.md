@@ -379,8 +379,8 @@ are days stale from the US.
 
 Also configured but disabled, because they block the bot with HTTP 403:
 GlobeNewswire ×3 (Akamai bot protection), Finextra (blocks Vercel's IP
-ranges), MaRS (Cloudflare bot challenge) and Tech Funding News (403 since
-December 2026). Re-test any of them with
+ranges), MaRS (Cloudflare bot challenge), Tech Funding News (403 since December
+2026) and AdvisorHub (blocks Vercel's IP ranges). Re-test any of them with
 `/api/admin/check-sources?only=<id>` before re-enabling.
 
 **Regulatory (180s)** — SEC EDGAR 8-K, SEC EDGAR Form D
@@ -405,7 +405,7 @@ changed, so frequent checks are cheap, and its CDN refreshes every 180s anyway.
 America, Commercial Observer, Bisnow, Propmodo.
 
 **Insurance, wealth and accounting (5 min)** — Carrier Management, Artemis,
-Reinsurance News, Financial Advisor, AdvisorHub, RIABiz, Accounting Today,
+Reinsurance News, Financial Advisor, RIABiz, Accounting Today,
 CPA Practice Advisor, CFO Dive.
 
 **Low volume (10 min)** — Journal of Accountancy, HR Dive, October Research.
