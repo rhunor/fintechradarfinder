@@ -237,6 +237,19 @@ export const SOURCES: readonly SourceConfig[] = [
     note: "Funding rounds, Europe-heavy; the classifier keeps the US/CA ones. Only 10 items (~2 days) per feed, ample at 3 minutes.",
   },
   {
+    id: "pulse2",
+    name: "Pulse 2.0",
+    url: "https://pulse2.com/feed/",
+    type: "rss",
+    regionHint: "global",
+    minIntervalSeconds: MEDIA_INTERVAL,
+    conditionalGet: "etag",
+    enabled: true,
+    note:
+      "Funding rounds, acquisitions and executive moves, ~20 items in a 2-hour burst on weekdays. " +
+      "Answers 304 to both If-None-Match and If-Modified-Since. robots.txt asks for a 20s crawl delay; 3 minutes is well clear.",
+  },
+  {
     id: "finextra",
     name: "Finextra",
     url: "https://www.finextra.com/rss/headlines.aspx",
@@ -628,7 +641,7 @@ export const SOURCES: readonly SourceConfig[] = [
  * re-adds a dead feed in six months, and so the README can explain the gaps.
  */
 export const REJECTED_SOURCES: readonly { name: string; url: string; reason: string }[] = [
-  { name: "Business Wire", url: "https://www.businesswire.com", reason: "Public RSS channels were deactivated; the site now answers 403 to a descriptive User-Agent." },
+  { name: "Business Wire", url: "https://www.businesswire.com/newsroom", reason: "Public RSS channels deactivated (feeds return an empty channel saying so); the site and even robots.txt answer 403. Re-checked Dec 2026. Only reachable through a paid Business Wire data feed." },
   { name: "FinSMEs", url: "https://www.finsmes.com/feed", reason: "HTTP 403 on both the site and its feed." },
   { name: "ACCESSWIRE", url: "https://www.accesswire.com", reason: "HTTP 403." },
   { name: "Newsfile Corp", url: "https://www.newsfilecorp.com", reason: "No feed: documented paths return HTML or 404." },
@@ -649,6 +662,7 @@ export const REJECTED_SOURCES: readonly { name: string; url: string; reason: str
   { name: "Y Combinator Launches / Companies", url: "https://www.ycombinator.com/launches", reason: "Directory pages with no feed; reading them would mean scraping. YC's blog feed is ~3 months stale." },
   { name: "Wellfound", url: "https://wellfound.com", reason: "Startup directory with no feed; would require scraping." },
   { name: "Techstars portfolio", url: "https://www.techstars.com/portfolio", reason: "Directory with no feed; did not respond to a descriptive User-Agent." },
+  { name: "The Joplin Globe", url: "https://www.joplinglobe.com", reason: "Local Missouri newspaper (TownNews/BLOX). Every RSS URL answered HTTP 429 on repeated tries in Dec 2026, and a local paper rarely carries fintech deals." },
 ];
 
 export const ENABLED_SOURCES = SOURCES.filter((s) => s.enabled);

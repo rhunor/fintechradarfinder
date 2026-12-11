@@ -385,7 +385,7 @@ ranges) and MaRS (Cloudflare bot challenge). Re-test any of them with
 **Regulatory (180s)** — SEC EDGAR 8-K, SEC EDGAR Form D
 
 **Fintech and deals press (3-5 min)** — TechCrunch Fintech, Crunchbase News,
-Tech Funding News, PYMNTS, Crowdfund Insider, Banking Dive, Payments Dive, Tearsheet,
+Tech Funding News, Pulse 2.0, PYMNTS, Crowdfund Insider, Banking Dive, Payments Dive, Tearsheet,
 PE Hub, Fintech Futures, Global Fintech Series, American Banker, National
 Mortgage News, Coverager
 
