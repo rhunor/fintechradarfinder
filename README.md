@@ -379,13 +379,14 @@ are days stale from the US.
 
 Also configured but disabled, because they block the bot with HTTP 403:
 GlobeNewswire ×3 (Akamai bot protection), Finextra (blocks Vercel's IP
-ranges) and MaRS (Cloudflare bot challenge). Re-test any of them with
+ranges), MaRS (Cloudflare bot challenge) and Tech Funding News (403 since
+December 2026). Re-test any of them with
 `/api/admin/check-sources?only=<id>` before re-enabling.
 
 **Regulatory (180s)** — SEC EDGAR 8-K, SEC EDGAR Form D
 
 **Fintech and deals press (3-5 min)** — TechCrunch Fintech, Crunchbase News,
-Tech Funding News, Pulse 2.0, PYMNTS, Crowdfund Insider, Banking Dive, Payments Dive, Tearsheet,
+Pulse 2.0, The Fintech Times, deBanked, AlleyWatch, GeekWire, PYMNTS, Crowdfund Insider, Banking Dive, Payments Dive, Tearsheet,
 PE Hub, Fintech Futures, Global Fintech Series, American Banker, National
 Mortgage News, Coverager
 
@@ -397,6 +398,20 @@ Journal, Digital Insurance, Insurance Business US, InvestmentNews,
 WealthManagement.com, CoinDesk, The Block, Fintech Business Weekly, Product Hunt.
 Axios is also broad but polled every 3 minutes: it answers 304 when nothing
 changed, so frequent checks are cheap, and its CDN refreshes every 180s anyway.
+
+**Markets (3 min)** — Benzinga, Seeking Alpha, MarketWatch, Cointelegraph.
+
+**Real estate and mortgage (3-5 min)** — HousingWire, Mortgage Professional
+America, Commercial Observer, Bisnow, Propmodo.
+
+**Insurance, wealth and accounting (5 min)** — Carrier Management, Artemis,
+Reinsurance News, Financial Advisor, AdvisorHub, RIABiz, Accounting Today,
+CPA Practice Advisor, CFO Dive.
+
+**Low volume (10 min)** — Journal of Accountancy, HR Dive, October Research.
+
+These adjacent beats are polled for the fintech stories they carry; the
+classifier drops the rest, so they add AI requests but not noise in the channel.
 
 Generalist and high-volume sources are polled every 10 minutes because a
 relevant story is rare there and every source adds fetch work to every cycle.
